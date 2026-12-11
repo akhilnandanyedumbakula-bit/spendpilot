@@ -13,7 +13,3 @@ services:
         value: spendpilot
       - key: APP_ORIGIN
         sync: false
-      - key: API_AUTH_TOKEN
-        generateValue: true
-      - key: MCP_AUTH_TOKEN
-        generateValue: true

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import './style.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '');
 
 const navItems = [
   ['Dashboard', LayoutDashboard], ['My Requests', FileText], ['All Requests', ReceiptText],
