@@ -20,7 +20,7 @@ function initials(name) {
 }
 
 function App() {
-  const [rows, setRows] = useState([]);
+  const [rows, setRows] = useState(fallbackRows);
   const [query, setQuery] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [activeNav, setActiveNav] = useState('Dashboard');
@@ -37,6 +37,12 @@ function App() {
   const [toast, setToast] = useState(null);
   const [profileMenu, setProfileMenu] = useState(false);
 
+  const fallbackRows = [
+    { _id: 'demo-001', displayId: 'SP-2024-1001', employee: 'Akhil Nandan', department: 'IT', category: 'Software', type: 'Expense', date: 'Dec 11, 2026', rawDate: '2026-12-11', amount: 8000, currency: 'INR', status: 'Pending', description: 'Software subscription', paymentMethod: 'Card', receiptUrl: '' },
+    { _id: 'demo-002', displayId: 'SP-2024-1002', employee: 'Priya Sharma', department: 'Marketing', category: 'Campaign', type: 'Expense', date: 'Dec 10, 2026', rawDate: '2026-12-10', amount: 12500, currency: 'INR', status: 'Approved', description: 'Campaign materials', paymentMethod: 'Bank Transfer', receiptUrl: '' },
+    { _id: 'demo-003', displayId: 'SP-2024-1003', employee: 'Rahul Kumar', department: 'Sales', category: 'Travel', type: 'Mileage', date: 'Dec 09, 2026', rawDate: '2026-12-09', amount: 4200, currency: 'INR', status: 'Pending', description: 'Client travel', paymentMethod: 'UPI', receiptUrl: '' }
+  ];
+
   async function load() {
     setLoading(true);
     try {
@@ -52,9 +58,14 @@ function App() {
         rawDate: x.date || '', amount: Number(x.amount || 0), currency: x.currency || 'INR',
         status: x.status || 'Pending', description: x.description || x.purpose || '', paymentMethod: x.paymentMethod || 'Card', receiptUrl: x.receiptUrl || ''
       }));
-      setRows(mapped);
-      setSelectedRequest(current => mapped.find(row => row._id === current?._id) || mapped.find(row => row.status === 'Pending') || mapped[0] || null);
+      setRows(mapped.length ? mapped : fallbackRows);
+      setSelectedRequest(current => {
+        const choices = mapped.length ? mapped : fallbackRows;
+        return choices.find(row => row._id === current?._id) || choices.find(row => row.status === 'Pending') || choices[0] || null;
+      });
     } catch (error) {
+      setRows(fallbackRows);
+      setSelectedRequest(current => fallbackRows.find(row => row._id === current?._id) || fallbackRows.find(row => row.status === 'Pending') || fallbackRows[0]);
       setToast({ type: 'error', message: error.message });
     } finally { setLoading(false); }
   }

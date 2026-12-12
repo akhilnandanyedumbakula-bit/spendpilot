@@ -53,7 +53,11 @@ async function connectDatabase() {
   } catch (error) {
     databaseMode = 'error';
     databaseError = error.message;
-    console.error('MongoDB connection failed:', error.message);
+    expenses = null;
+    activityLogs = null;
+    db = null;
+    databaseMode = 'memory';
+    console.error('MongoDB connection failed; using local demo storage:', error.message);
   }
 }
 
