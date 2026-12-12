@@ -44,21 +44,28 @@ function App() {
       if (!response.ok) throw new Error('Unable to load expenses');
       const payload = await response.json();
       const data = Array.isArray(payload) ? payload : payload.items || [];
-      setRows(data.map((x, i) => ({
-        _id: x._id || x.id || `SP-${i + 1}`,
-        displayId: x.expenseId || x.requestId || x._id || `SP-${i + 1}`,
+      const mapped = data.map((x, i) => ({
+        _id: x._id || x.id || `SP-${i + 1}`, displayId: x.expenseId || x.requestId || x._id || `SP-${i + 1}`,
         employee: x.employee || 'Unknown employee', department: x.department || 'General', category: x.category || 'General',
         type: x.category === 'Travel' || x.department === 'Sales' ? 'Mileage' : 'Expense',
         date: x.date ? new Date(`${x.date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'N/A',
         rawDate: x.date || '', amount: Number(x.amount || 0), currency: x.currency || 'INR',
         status: x.status || 'Pending', description: x.description || x.purpose || '', paymentMethod: x.paymentMethod || 'Card', receiptUrl: x.receiptUrl || ''
-      })));
+      }));
+      setRows(mapped);
+      setSelectedRequest(current => mapped.find(row => row._id === current?._id) || mapped.find(row => row.status === 'Pending') || mapped[0] || null);
     } catch (error) {
       setToast({ type: 'error', message: error.message });
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const refresh = () => load();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('spendpilot-theme', theme);
@@ -272,8 +279,8 @@ function App() {
             </article>
 
             <article className="recent-card">
-              <div className="card-heading"><h2>Recent Requests</h2><button className="view-all">View All</button></div>
-              {rows.slice(0,4).map((row, i) => (
+              <div className="card-heading"><h2>Recent Requests</h2><button className="view-all" onClick={() => setActiveNav('All Requests')}>View All</button></div>
+              {rows.length === 0 ? <div className="recent-empty">No recent requests yet</div> : rows.slice(0,4).map((row, i) => (
                 <div className="recent-row" key={row._id || i}>
                   <div className={`recent-avatar avatar-${i}`}>{initials(row.employee)}</div>
                   <div className="recent-main"><b>{row.displayId}</b><span><i></i>{row.status}</span></div>
@@ -301,6 +308,7 @@ function App() {
                   </tr>
                 ))}</tbody>
               </table>
+              {filtered.length === 0 && <div className="table-empty-state">No expense requests found</div>}
             </div>
             <div className="table-footer"><span>Showing {filtered.length ? 1 : 0} to {filtered.length} of {rows.length} requests</span><div className="pagination"><button>‹</button><button className="active">1</button><button>2</button><button>3</button><span>···</span><button>7</button><button>›</button></div></div>
           </section>
