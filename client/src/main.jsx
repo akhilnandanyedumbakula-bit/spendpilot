@@ -19,6 +19,12 @@ function initials(name) {
   return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 }
 
+const fallbackRows = [
+  { _id: 'demo-001', displayId: 'SP-2024-1001', employee: 'Akhil Nandan', department: 'IT', category: 'Software', type: 'Expense', date: 'Dec 11, 2026', rawDate: '2026-12-11', amount: 8000, currency: 'INR', status: 'Pending', description: 'Software subscription', paymentMethod: 'Card', receiptUrl: '' },
+  { _id: 'demo-002', displayId: 'SP-2024-1002', employee: 'Priya Sharma', department: 'Marketing', category: 'Campaign', type: 'Expense', date: 'Dec 10, 2026', rawDate: '2026-12-10', amount: 12500, currency: 'INR', status: 'Approved', description: 'Campaign materials', paymentMethod: 'Bank Transfer', receiptUrl: '' },
+  { _id: 'demo-003', displayId: 'SP-2024-1003', employee: 'Rahul Kumar', department: 'Sales', category: 'Travel', type: 'Mileage', date: 'Dec 09, 2026', rawDate: '2026-12-09', amount: 4200, currency: 'INR', status: 'Pending', description: 'Client travel', paymentMethod: 'UPI', receiptUrl: '' }
+];
+
 function App() {
   const [rows, setRows] = useState(fallbackRows);
   const [query, setQuery] = useState('');
@@ -36,12 +42,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const [profileMenu, setProfileMenu] = useState(false);
-
-  const fallbackRows = [
-    { _id: 'demo-001', displayId: 'SP-2024-1001', employee: 'Akhil Nandan', department: 'IT', category: 'Software', type: 'Expense', date: 'Dec 11, 2026', rawDate: '2026-12-11', amount: 8000, currency: 'INR', status: 'Pending', description: 'Software subscription', paymentMethod: 'Card', receiptUrl: '' },
-    { _id: 'demo-002', displayId: 'SP-2024-1002', employee: 'Priya Sharma', department: 'Marketing', category: 'Campaign', type: 'Expense', date: 'Dec 10, 2026', rawDate: '2026-12-10', amount: 12500, currency: 'INR', status: 'Approved', description: 'Campaign materials', paymentMethod: 'Bank Transfer', receiptUrl: '' },
-    { _id: 'demo-003', displayId: 'SP-2024-1003', employee: 'Rahul Kumar', department: 'Sales', category: 'Travel', type: 'Mileage', date: 'Dec 09, 2026', rawDate: '2026-12-09', amount: 4200, currency: 'INR', status: 'Pending', description: 'Client travel', paymentMethod: 'UPI', receiptUrl: '' }
-  ];
 
   async function load() {
     setLoading(true);
